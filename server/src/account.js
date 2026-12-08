@@ -54,7 +54,7 @@ export function accountRoutes(
     if (
       user &&
       ((purpose === 'verify' && !user.isVerified) ||
-        (purpose === 'reset' && user.isVerified && user.passwordHash))
+        (purpose === 'reset' && user.isVerified))
     ) {
       try {
         await issueChallenge(db, config, user, purpose, sendMail);
@@ -81,13 +81,15 @@ export function accountRoutes(
       req.body,
     );
     const user = await users.findOne({ email, isVerified: true, isActive: { $ne: false } });
-    if (!user || !user.passwordHash) throw invalid();
+    // Google-only accounts have no password yet; this is how they set one (e.g. for the mobile app).
+    if (!user) throw invalid();
     await consumeChallenge(db, config, user, 'reset', code);
     const token = randomBytes(32).toString('base64url');
     await db.collection('ResetGrants').insertOne({
       _id: digest(token),
       userId: user._id,
       authVersion: user.authVersion || 0,
+      hadPassword: Boolean(user.passwordHash),
       expiresAt: new Date(Date.now() + 5 * 60000),
     });
     res.json({ resetToken: token });
@@ -135,13 +137,21 @@ export function accountRoutes(
     try {
       await sendMail({
         to: notifiedUser.email,
-        subject: 'Your StudySync password changed',
-        text: 'Your StudySync password was reset. If you did not request this, recover your account and contact your StudySync administrator.',
+        subject: grant.hadPassword === false ? 'Your StudySync password was set' : 'Your StudySync password changed',
+        text:
+          grant.hadPassword === false
+            ? 'A password was added to your StudySync account. You can now sign in with your email and this password, including in the mobile app. If you did not request this, contact your StudySync administrator.'
+            : 'Your StudySync password was reset. If you did not request this, recover your account and contact your StudySync administrator.',
       });
     } catch {
       /* Password was changed; notification failure must not undo it. */
     }
-    res.json({ message: 'Password updated. Sign in with your new password.' });
+    res.json({
+      message:
+        grant.hadPassword === false
+          ? `Password set. You can now sign in with ${notifiedUser.email} and this password on the web or the mobile app.`
+          : 'Password updated. Sign in with your new password.',
+    });
   });
   router.get('/google/challenge', async (req, res) => {
     if (!config.googleClientId || config.googleAccountsReady === false)

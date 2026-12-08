@@ -90,7 +90,7 @@ export default function GoogleButton({ link = false }) {
   if (IS_DEMO) return null;
   return (
     <div className="google-signin">
-      <div ref={container} />
+      <div ref={container} className="google-signin-button" />
       {signingIn && <p role="status">{link ? 'Linking Google…' : 'Signing you in…'}</p>}
       {message && <p role="status">{message}</p>}
       {error && (

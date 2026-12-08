@@ -69,7 +69,7 @@ export function EmailPage({ reset = false }) {
       <h2>{reset ? 'Reset your password' : 'Verify your email'}</h2>
       <p className="auth-subtitle">
         {reset
-          ? 'Use the email address you verified for your account. Google-only accounts sign in and recover access through Google.'
+          ? 'Use the email address you verified for your account. Signed up with Google? This also sets a password so you can sign in on the mobile app.'
           : 'Confirm that this email belongs to you. Codes expire after 10 minutes.'}
       </p>
       <ErrorMessage>{error}</ErrorMessage>
@@ -254,9 +254,16 @@ export function AccountPage() {
           <GoogleButton link />
         </>
       )}
+      <h2>Password</h2>
+      {user.hasPassword === false && (
+        <p>
+          This account uses Google sign-in and has no password yet. Set one to sign in on the
+          mobile app with {user.email}.
+        </p>
+      )}
       <p>
         <Link to="/forgot-password" state={{ email: user.email }}>
-          Reset password
+          {user.hasPassword === false ? 'Set a password' : 'Reset password'}
         </Link>
       </p>
     </section>

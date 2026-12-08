@@ -703,6 +703,49 @@ test('Google accounts use verified identities, nonce checks, safe linking, and n
   assert.equal(await db.collection('Users').countDocuments(), 2);
 });
 
+test('Google-only accounts can set a password by email code and then sign in with it (mobile app)', async () => {
+  const feature = await accountApp(false),
+    agent = request.agent(feature.app);
+  const { nonce } = (await agent.get('/api/auth/google/challenge').expect(200)).body;
+  feature.setGoogle({
+    sub: 'google-mobile-user',
+    email: 'mobile.google@gmail.com',
+    email_verified: true,
+    given_name: 'Mobile',
+    family_name: 'Student',
+    nonce,
+  });
+  const signedIn = await agent
+    .post('/api/auth/google')
+    .set('Origin', origin)
+    .send({ credential: 'test-signed-credential' })
+    .expect(200);
+  assert.equal(signedIn.body.user.hasPassword, false);
+  await request(feature.app)
+    .post('/api/auth/email/request')
+    .send({ email: 'mobile.google@gmail.com', purpose: 'reset' })
+    .expect(200);
+  assert.equal(feature.inbox.length, 1);
+  const grant = (
+    await request(feature.app)
+      .post('/api/auth/password/verify')
+      .send({ email: 'mobile.google@gmail.com', code: lastCode(feature.inbox) })
+      .expect(200)
+  ).body.resetToken;
+  const set = await request(feature.app)
+    .post('/api/auth/password/reset')
+    .send({ resetToken: grant, password: 'MobilePassword123!' })
+    .expect(200);
+  assert.match(set.body.message, /mobile app/);
+  assert.equal(feature.inbox.at(-1).subject, 'Your StudySync password was set');
+  const mobile = await request(feature.app)
+    .post('/api/auth/login')
+    .send({ login: 'mobile.google@gmail.com', password: 'MobilePassword123!' })
+    .expect(200);
+  assert.equal(mobile.body.user.hasPassword, true);
+  assert.equal(mobile.body.user.googleLinked, true);
+});
+
 test('FSRS persists per-card reviews once across retries and concurrent requests', async () => {
   const who = await signUp(),
     deck = await newDeck(who);
