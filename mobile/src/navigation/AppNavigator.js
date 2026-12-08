@@ -4,6 +4,7 @@
 //   ├── Tabs  (bottom tab bar)
 //   │   ├── Home
 //   │   ├── Decks
+//   │   ├── Review   (spaced repetition: today's due cards)
 //   │   └── History
 //   ├── Deck      (one deck's cards)       ← opened from Home or Decks
 //   ├── Study     (study mode)             ← opened from Home or a deck
@@ -19,6 +20,7 @@ import HomeScreen from '../screens/HomeScreen';
 import DecksScreen from '../screens/DecksScreen';
 import DeckScreen from '../screens/DeckScreen';
 import HistoryScreen from '../screens/HistoryScreen';
+import ReviewScreen from '../screens/ReviewScreen';
 import AccountScreen from '../screens/AccountScreen';
 import VerifyEmailScreen from '../screens/VerifyEmailScreen';
 import StudyScreen from '../screens/StudyScreen';
@@ -30,6 +32,7 @@ const Tab = createBottomTabNavigator();
 const TAB_ICONS = {
   Home: 'home',
   Decks: 'albums',
+  Review: 'repeat',
   History: 'time',
 };
 
@@ -66,6 +69,7 @@ function Tabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Decks" component={DecksScreen} />
+      <Tab.Screen name="Review" component={ReviewScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
     </Tab.Navigator>
   );

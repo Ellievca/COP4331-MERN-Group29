@@ -3,6 +3,7 @@ import { Animated, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../styles/theme';
 import { studyStyles as styles } from '../styles/components';
+import { cardExtras, cardSide } from '../utils/cards';
 
 const HALF_FLIP_MS = 130;
 
@@ -29,7 +30,9 @@ const FlipCard = forwardRef(function FlipCard({ card, flipped, onFlip, disabled 
 
   useImperativeHandle(ref, () => ({ flip }));
 
-  const text = flipped ? card.back : card.front;
+  // Fill-in-the-blank cards show "[ … ]" on the front and the filled-in sentence on the back.
+  const text = cardSide(card, flipped);
+  const extras = flipped ? cardExtras(card) : [];
   return (
     // The only inline style in the app: it holds the live animation value, which can't live in src/styles/.
     <Animated.View style={{ transform: [{ scaleX: scale }] }}>
@@ -57,6 +60,12 @@ const FlipCard = forwardRef(function FlipCard({ card, flipped, onFlip, disabled 
         >
           {text}
         </Text>
+        {extras.map((extra) => (
+          <View key={extra.label} style={styles.extra}>
+            <Text style={styles.extraLabel}>{extra.label.toUpperCase()}</Text>
+            <Text style={styles.extraText}>{extra.text}</Text>
+          </View>
+        ))}
 
         <View style={styles.cardHint}>
           <Ionicons name="refresh" size={14} color={colors.muted} />

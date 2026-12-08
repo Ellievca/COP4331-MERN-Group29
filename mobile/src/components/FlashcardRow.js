@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../styles/theme';
 import { flashcardStyles as styles } from '../styles/components';
 import { cardNumber } from '../utils/format';
+import { cardPreview } from '../utils/cards';
 
 // One flashcard: its number, the question, and the answer underneath.
 // Tap it to edit (onPress); the trash button calls onDelete.
@@ -13,11 +14,11 @@ export default function FlashcardRow({ card, index, onPress, onDelete }) {
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Flashcard ${number}: ${card.front}. Tap to edit.`}
+      accessibilityLabel={`Flashcard ${number}: ${cardPreview(card)}. Tap to edit.`}
     >
       <View style={styles.top}>
         <Text style={styles.number}>{number}</Text>
-        <Text style={styles.front}>{card.front}</Text>
+        <Text style={styles.front}>{cardPreview(card)}</Text>
         <Pressable
           onPress={onDelete}
           hitSlop={10}

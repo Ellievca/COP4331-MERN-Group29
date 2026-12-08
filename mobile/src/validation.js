@@ -73,12 +73,22 @@ export function validateCode({ code }) {
 
 // ---------- Decks and courses (mirror server/src/validation.js) ----------
 
-export function validateDeck({ title, description }) {
+export function validateDeck({ title, description, examDate = '' }) {
   const errors = {};
   if (!title.trim()) errors.title = 'Give your deck a title.';
   else if (title.trim().length > 80) errors.title = 'Use 80 characters or fewer.';
   if (description.trim().length > 240) errors.description = 'Use 240 characters or fewer.';
+  if (examDate && !isRealDate(examDate)) errors.examDate = 'Use a real date, like 2026-12-14.';
   return errors;
+}
+
+// "YYYY-MM-DD" that is an actual day on the calendar (no 2026-02-30), like the server checks.
+export function isRealDate(value) {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value
+  );
 }
 
 export function validateCourse({ name, code }) {

@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { getCards, getCourses, getDeck } from '../api';
 import { colors, tintFor } from '../styles/theme';
 import { common } from '../styles/common';
-import { filterCards, plural } from '../utils/format';
+import { daysUntilLabel, examDateLabel, filterCards, plural } from '../utils/format';
 import SearchField from '../components/SearchField';
 import FlashcardRow from '../components/FlashcardRow';
 import EmptyState from '../components/EmptyState';
@@ -136,6 +136,14 @@ export default function DeckScreen({ navigation, route }) {
               <Ionicons name="layers-outline" size={15} color={colors.muted} />
               <Text style={common.metaText}>{plural(cards.length, 'flashcard')} · Private deck</Text>
             </View>
+            {deck.examDate ? (
+              <View style={common.metaRow}>
+                <Ionicons name="calendar-outline" size={15} color={colors.muted} />
+                <Text style={common.metaText}>
+                  Exam {examDateLabel(deck.examDate)} · {daysUntilLabel(deck.examDate)}
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
 

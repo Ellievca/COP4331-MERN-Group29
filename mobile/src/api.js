@@ -232,11 +232,18 @@ export async function createCourse({ name, code = '', color = 'purple' }) {
   }
 }
 
-// { title, description?, courseId? } → the new deck (with cardCount: 0)
-export function createDeck({ title, description = '', courseId = null }) {
+// { title, description?, courseId?, examDate? } → the new deck (with cardCount: 0)
+// examDate ("YYYY-MM-DD") is only sent when set, so creating decks still works
+// on the older server that doesn't know about exam dates.
+export function createDeck({ title, description = '', courseId = null, examDate = '' }) {
   return request('/decks', {
     method: 'POST',
-    body: { title: title.trim(), description: description.trim(), courseId },
+    body: {
+      title: title.trim(),
+      description: description.trim(),
+      courseId,
+      ...(examDate ? { examDate } : {}),
+    },
   });
 }
 
@@ -252,11 +259,17 @@ export function getDeck(deckId) {
   return request(`/decks/${deckId}`);
 }
 
-// { title?, description?, courseId? } → the updated deck
-export function updateDeck(deckId, { title, description, courseId }) {
+// { title, description, courseId, examDate? } → the updated deck
+// Leave examDate out to keep it as it is; pass a date to set it, or null to remove it.
+export function updateDeck(deckId, { title, description, courseId, examDate }) {
   return request(`/decks/${deckId}`, {
     method: 'PATCH',
-    body: { title: title.trim(), description: description.trim(), courseId },
+    body: {
+      title: title.trim(),
+      description: description.trim(),
+      courseId,
+      ...(examDate !== undefined ? { examDate } : {}),
+    },
   });
 }
 
@@ -302,5 +315,25 @@ export function saveStudySession({ deck, clientSessionId, startedAt, endedAt, ca
       cardsReviewed,
       cardsCorrect,
     },
+  });
+}
+
+// ---------- Spaced repetition (FSRS) ----------
+// The server decides when each card comes back, based on how well you remembered it.
+
+// Today's review queue: cards that are due, plus a few new cards each day.
+// Pass courseId to only review one course.
+// Returns { dueCount, newCount, introducedToday, settings, queue: [card + deckId, deckTitle, version, due] }
+export function getReviewQueue({ courseId } = {}) {
+  return request(courseId ? `/reviews?courseId=${encodeURIComponent(courseId)}` : '/reviews');
+}
+
+// Saves one rating: 1 = Again, 2 = Hard, 3 = Good, 4 = Easy.
+// `reviewId` makes retries safe (the same rating is never counted twice),
+// and `version` comes from the queue. Returns { due } — when the card comes back.
+export function gradeReview(cardId, { reviewId, rating, version }) {
+  return request(`/reviews/${cardId}`, {
+    method: 'POST',
+    body: { reviewId, rating, version },
   });
 }

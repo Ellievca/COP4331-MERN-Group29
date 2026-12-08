@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { createDeck, updateDeck } from '../api';
-import { validateDeck } from '../validation';
+import { isRealDate, validateDeck } from '../validation';
+import { dateFromToday, daysUntilLabel, examDateLabel, formatDateInput } from '../utils/format';
 import { tintFor } from '../styles/theme';
 import { chipStyles, sheetStyles } from '../styles/components';
 import Sheet from './Sheet';
@@ -11,7 +12,14 @@ import ErrorBanner from './ErrorBanner';
 import PrimaryButton from './PrimaryButton';
 import SecondaryButton from './SecondaryButton';
 
-const EMPTY = { title: '', description: '', courseId: null };
+const EMPTY = { title: '', description: '', courseId: null, examDate: '' };
+
+// Quick picks for the exam date
+const EXAM_PICKS = [
+  ['In 1 week', 7],
+  ['In 2 weeks', 14],
+  ['In 1 month', 30],
+];
 
 // Pop-up form for a new deck: title, optional description, optional course.
 // Pass `deck` to edit that deck instead of creating one.
@@ -37,7 +45,12 @@ export default function CreateDeckSheet({
     if (visible) {
       setForm(
         deck
-          ? { title: deck.title, description: deck.description || '', courseId: deck.courseId || null }
+          ? {
+              title: deck.title,
+              description: deck.description || '',
+              courseId: deck.courseId || null,
+              examDate: deck.examDate || '',
+            }
           : { ...EMPTY, courseId: defaultCourseId || null },
       );
       setFieldErrors({});
@@ -61,7 +74,17 @@ export default function CreateDeckSheet({
     setError('');
     setSaving(true);
     try {
-      const saved = editing ? await updateDeck(deck.id, form) : await createDeck(form);
+      let saved;
+      if (editing) {
+        // Only send the exam date if it changed (empty = remove it).
+        const examChanged = form.examDate !== (deck.examDate || '');
+        saved = await updateDeck(deck.id, {
+          ...form,
+          examDate: examChanged ? form.examDate || null : undefined,
+        });
+      } else {
+        saved = await createDeck(form);
+      }
       onCreated(saved);
     } catch (e) {
       setError(e.message);
@@ -124,6 +147,38 @@ export default function CreateDeckSheet({
           </ScrollView>
         </View>
       ) : null}
+
+      <View style={sheetStyles.group}>
+        <FormField
+          label="Exam date (optional)"
+          value={form.examDate}
+          onChangeText={(text) => update('examDate')(formatDateInput(text))}
+          error={fieldErrors.examDate}
+          hint={
+            isRealDate(form.examDate) // only describe a date that exists (no "month 13")
+              ? `${examDateLabel(form.examDate)} · ${daysUntilLabel(form.examDate)}. The Review tab will suggest how many new cards to study each day.`
+              : 'YYYY-MM-DD. The Review tab will suggest a daily pace.'
+          }
+          placeholder="YYYY-MM-DD"
+          keyboardType="number-pad"
+          maxLength={10}
+          editable={!saving}
+          style={sheetStyles.tightField}
+        />
+        <View style={chipStyles.wrapRow}>
+          {EXAM_PICKS.map(([label, days]) => (
+            <Chip
+              key={label}
+              label={label}
+              selected={form.examDate === dateFromToday(days)}
+              onPress={() => update('examDate')(dateFromToday(days))}
+            />
+          ))}
+          {form.examDate ? (
+            <Chip label="No exam" onPress={() => update('examDate')('')} />
+          ) : null}
+        </View>
+      </View>
 
       <View style={sheetStyles.actions}>
         <SecondaryButton title="Cancel" onPress={onClose} style={sheetStyles.action} />

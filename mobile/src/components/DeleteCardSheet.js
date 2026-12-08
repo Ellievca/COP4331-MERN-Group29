@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { deleteCard } from '../api';
 import { quoteStyles, sheetStyles } from '../styles/components';
+import { cardPreview } from '../utils/cards';
 import Sheet from './Sheet';
 import ErrorBanner from './ErrorBanner';
 import DangerButton from './DangerButton';
@@ -44,7 +45,7 @@ export default function DeleteCardSheet({ deckId, card, onClose, onDeleted }) {
       {card ? (
         <View style={quoteStyles.box}>
           <Text style={quoteStyles.text} numberOfLines={4}>
-            {card.front}
+            {cardPreview(card)}
           </Text>
         </View>
       ) : null}

@@ -154,3 +154,89 @@ export function cardNumber(index) {
 export function recallPercent(correct, reviewed) {
   return reviewed ? Math.round((correct / reviewed) * 100) : 0;
 }
+
+// ---------- Reviews ----------
+
+// The four FSRS ratings, same as the website.
+export const RATINGS = [
+  { value: 1, label: 'Again', hint: 'Forgot it' },
+  { value: 2, label: 'Hard', hint: 'Barely got it' },
+  { value: 3, label: 'Good', hint: 'Remembered it' },
+  { value: 4, label: 'Easy', hint: 'Knew it instantly' },
+];
+
+// When a card comes back, in words: "in 10 minutes", "tomorrow", "in 4 days"...
+export function dueLabel(due, now = new Date()) {
+  const minutes = Math.round((new Date(due) - now) / 60000);
+  if (minutes < 1) return 'right away';
+  if (minutes < 60) return `in ${minutes} minute${minutes === 1 ? '' : 's'}`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `in ${hours} hour${hours === 1 ? '' : 's'}`;
+  const days = Math.round(hours / 24);
+  if (days === 1) return 'tomorrow';
+  if (days < 30) return `in ${days} days`;
+  const months = Math.round(days / 30);
+  return `in ${months} month${months === 1 ? '' : 's'}`;
+}
+
+// Turns a finished review into one study-session summary per deck (for History),
+// the same way the website does: "recalled" means any rating except Again.
+export function reviewSummaries(answers) {
+  const byDeck = new Map();
+  for (const answer of answers) {
+    if (!byDeck.has(answer.deckId)) byDeck.set(answer.deckId, []);
+    byDeck.get(answer.deckId).push(answer);
+  }
+  return [...byDeck].map(([deckId, items]) => ({
+    deckId,
+    cardsReviewed: items.length,
+    cardsCorrect: items.filter((a) => a.rating > 1).length,
+  }));
+}
+
+// ---------- Exam dates ----------
+// Exam dates are plain calendar days, stored as "YYYY-MM-DD" (the same as the website).
+
+// "20261214" or "2026-12-14" → "2026-12-14" (adds the dashes while you type digits)
+export function formatDateInput(raw) {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 4) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+  return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+}
+
+// Today + `days`, as "YYYY-MM-DD" in your own time zone (for the quick-pick buttons)
+export function dateFromToday(days, now = new Date()) {
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// "2026-12-14" → "Mon, Dec 14" (or the text unchanged if it isn't a real date)
+export function examDateLabel(value) {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+// Whole days from today until the exam: 0 = today, 1 = tomorrow, negative = passed
+export function daysUntil(value, now = new Date()) {
+  const [y, m, d] = value.split('-').map(Number);
+  const exam = Date.UTC(y, m - 1, d);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((exam - today) / 86400000);
+}
+
+// "today", "tomorrow", "in 6 days", "2 days ago"
+export function daysUntilLabel(value, now = new Date()) {
+  const days = daysUntil(value, now);
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days > 1) return `in ${days} days`;
+  return days === -1 ? 'yesterday' : `${-days} days ago`;
+}

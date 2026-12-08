@@ -360,6 +360,8 @@ export const sheetStyles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   group: { marginBottom: spacing.lg },
+  // a field with buttons right under it
+  tightField: { marginBottom: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
   // buttons sharing a row: same height, no extra top margin
   action: { flex: 1, height: size.buttonHeight, marginTop: 0, paddingHorizontal: spacing.sm },
@@ -491,6 +493,21 @@ export const studyStyles = StyleSheet.create({
   },
   cardContentLong: { fontSize: fontSize.section, lineHeight: 26 },
   cardHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  // "WHY / EXAMPLE" and cloze notes under the answer
+  extra: {
+    backgroundColor: colors.white,
+    borderRadius: radius.input,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  extraLabel: {
+    fontSize: fontSize.eyebrow,
+    letterSpacing: 1.5,
+    fontWeight: fontWeight.bold,
+    color: colors.purple,
+    marginBottom: spacing.xxs,
+  },
+  extraText: { fontSize: fontSize.body, color: colors.ink, lineHeight: 21 },
   cardHintText: { fontSize: fontSize.small, color: colors.muted },
 
   // Under the card
@@ -520,4 +537,60 @@ export const studyStyles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch', marginTop: spacing.xl, marginBottom: spacing.lg },
   buttons: { alignSelf: 'stretch', gap: spacing.md },
   stretch: { alignSelf: 'stretch' },
+});
+
+// Review (spaced repetition): the four rating buttons and the notes around them
+export const reviewStyles = StyleSheet.create({
+  prompt: { fontSize: fontSize.body, color: colors.muted, textAlign: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.md },
+  rating: {
+    flexBasis: '46%',
+    flexGrow: 1,
+    minHeight: 64,
+    borderRadius: radius.button,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+  },
+  pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.5 },
+  label: { fontSize: fontSize.input, fontWeight: fontWeight.bold },
+  hint: { fontSize: fontSize.caption, marginTop: 2 },
+  // one look per rating
+  again: { backgroundColor: colors.errorFill, borderColor: colors.errorFill },
+  againText: { color: colors.error },
+  hard: { backgroundColor: colors.white, borderColor: colors.border },
+  hardText: { color: colors.ink },
+  good: { backgroundColor: colors.purple, borderColor: colors.purple },
+  goodText: { color: colors.white },
+  easy: { backgroundColor: colors.successFill, borderColor: colors.successBorder },
+  easyText: { color: colors.success },
+  // "Saved — this card comes back tomorrow."
+  saved: { fontSize: fontSize.small, color: colors.muted, textAlign: 'center', marginTop: spacing.md },
+  // Overview card
+  readyTitle: { fontSize: fontSize.title, fontWeight: fontWeight.bold, color: colors.ink },
+  readyText: { fontSize: fontSize.body, color: colors.muted, lineHeight: 21, marginTop: spacing.sm, marginBottom: spacing.lg },
+  howItWorks: { fontSize: fontSize.small, color: colors.muted, lineHeight: 19, marginTop: spacing.lg },
+});
+
+// "Exam prep" plans on the Review tab
+export const examStyles = StyleSheet.create({
+  card: { ...panel, flexDirection: 'row', gap: spacing.md, padding: spacing.lg },
+  icon: {
+    width: size.icon,
+    height: size.icon,
+    borderRadius: radius.tile,
+    backgroundColor: colors.lavender,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconPast: { backgroundColor: colors.background },
+  body: { flex: 1 },
+  title: { fontSize: fontSize.input, fontWeight: fontWeight.bold, color: colors.ink },
+  date: { fontSize: fontSize.small, color: colors.purple, fontWeight: fontWeight.semibold, marginTop: 2 },
+  text: { fontSize: fontSize.small, color: colors.muted, lineHeight: 19, marginTop: spacing.sm },
+  pace: { fontSize: fontSize.label, color: colors.ink, fontWeight: fontWeight.semibold, marginTop: spacing.sm },
+  warning: { fontSize: fontSize.small, color: colors.error, lineHeight: 19, marginTop: spacing.sm },
 });
