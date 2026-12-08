@@ -8,6 +8,7 @@ import { colors } from './src/styles/theme';
 import { common } from './src/styles/common';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
+import EmailCodeScreen from './src/screens/EmailCodeScreen';
 import AppNavigator from './src/navigation/AppNavigator';
 import * as SplashScreen from 'expo-splash-screen';
 
@@ -18,15 +19,18 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 export default function App() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
-  // Which signed-out screen to show: 'login' or 'register'.
-  const [authScreen, setAuthScreen] = useState('login');
+  // Which signed-out screen to show, plus anything it needs:
+  //   { name: 'login', notice?, login? }  { name: 'register' }
+  //   { name: 'verify' | 'reset', email?, codeSent? }
+  const [authScreen, setAuthScreen] = useState({ name: 'login' });
+  const goToLogin = (extra = {}) => setAuthScreen({ name: 'login', ...extra });
 
   // When the app opens, ask the server if we're still signed in from last time.
   useEffect(() => {
     // If the session expires while the app is open, go back to the login screen.
     setUnauthorizedHandler(() => {
       setUser(null);
-      setAuthScreen('login');
+      setAuthScreen({ name: 'login' });
     });
     // If the server is slow, don't hold the splash forever: the spinner takes over after 4s.
     const splashTimer = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 4000);
@@ -47,7 +51,12 @@ export default function App() {
       user,
       signOut: () => {
         setUser(null);
-        setAuthScreen('login');
+        setAuthScreen({ name: 'login' });
+      },
+      // Re-reads your account from the server (e.g. after verifying your email).
+      refreshUser: async () => {
+        const fresh = await getCurrentUser();
+        if (fresh) setUser(fresh);
       },
     }),
     [user],
@@ -67,11 +76,40 @@ export default function App() {
         <AppNavigator />
       </AuthContext.Provider>
     );
-  } else if (authScreen === 'register') {
-    screen = <RegisterScreen onRegistered={setUser} onBack={() => setAuthScreen('login')} />;
+  } else if (authScreen.name === 'register') {
+    screen = (
+      <RegisterScreen
+        onRegistered={setUser}
+        onNeedsVerification={({ email, codeSent }) =>
+          setAuthScreen({ name: 'verify', email, codeSent })
+        }
+        onBack={() => goToLogin()}
+      />
+    );
+  } else if (authScreen.name === 'verify' || authScreen.name === 'reset') {
+    screen = (
+      <EmailCodeScreen
+        // A new key per visit starts the screen fresh.
+        key={`${authScreen.name}-${authScreen.email}-${authScreen.codeSent}`}
+        mode={authScreen.name}
+        initialEmail={authScreen.email || ''}
+        codeSent={Boolean(authScreen.codeSent)}
+        onBack={() => goToLogin()}
+        // Done: back to sign in, with a green message and the email filled in.
+        onDone={({ message, email }) => goToLogin({ notice: message, login: email })}
+      />
+    );
   } else {
     screen = (
-      <LoginScreen onLoggedIn={setUser} onCreateAccount={() => setAuthScreen('register')} />
+      <LoginScreen
+        key={`login-${authScreen.notice || ''}`}
+        notice={authScreen.notice}
+        initialLogin={authScreen.login || ''}
+        onLoggedIn={setUser}
+        onCreateAccount={() => setAuthScreen({ name: 'register' })}
+        onForgotPassword={(email) => setAuthScreen({ name: 'reset', email })}
+        onVerifyEmail={(email) => setAuthScreen({ name: 'verify', email })}
+      />
     );
   }
 

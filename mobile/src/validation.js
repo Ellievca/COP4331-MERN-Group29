@@ -27,14 +27,27 @@ export function validateRegister({ firstName, lastName, email, username, passwor
   if (!lastName.trim()) errors.lastName = 'Enter your last name.';
   else if (lastName.trim().length > 60) errors.lastName = 'Use 60 characters or fewer.';
 
-  if (!email.trim()) errors.email = 'Enter your email.';
-  else if (!EMAIL.test(email.trim()) || email.trim().length > 254)
-    errors.email = 'Enter a valid email address.';
+  const emailError = checkEmail(email);
+  if (emailError) errors.email = emailError;
 
   if (!username.trim()) errors.username = 'Choose a username.';
   else if (!USERNAME.test(username.trim()))
     errors.username = 'Use 3–32 letters, numbers, or _ . - (no spaces).';
 
+  return { ...errors, ...validateNewPassword({ password, confirm }) };
+}
+
+// ---------- Shared pieces (also used by verify email and forgot password) ----------
+
+function checkEmail(email) {
+  if (!email.trim()) return 'Enter your email.';
+  if (!EMAIL.test(email.trim()) || email.trim().length > 254) return 'Enter a valid email address.';
+  return '';
+}
+
+// A new password and its confirmation: the same rules for sign-up and for resetting.
+export function validateNewPassword({ password, confirm }) {
+  const errors = {};
   if (!password) errors.password = 'Choose a password.';
   else if (password.length < 8) errors.password = 'Use at least 8 characters.';
   else if (password.length > 128 || utf8Bytes(password) > 72)
@@ -42,8 +55,20 @@ export function validateRegister({ firstName, lastName, email, username, passwor
 
   if (!confirm) errors.confirm = 'Type your password again.';
   else if (confirm !== password) errors.confirm = "Passwords don't match.";
-
   return errors;
+}
+
+export function validateEmailOnly({ email }) {
+  const error = checkEmail(email);
+  return error ? { email: error } : {};
+}
+
+// The emailed code: exactly 6 digits.
+export function validateCode({ code }) {
+  const trimmed = code.trim();
+  if (!trimmed) return { code: 'Enter the 6-digit code from your email.' };
+  if (!/^\d{6}$/.test(trimmed)) return { code: 'The code is 6 digits, numbers only.' };
+  return {};
 }
 
 // ---------- Decks and courses (mirror server/src/validation.js) ----------

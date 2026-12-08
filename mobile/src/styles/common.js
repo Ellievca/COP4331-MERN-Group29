@@ -169,6 +169,29 @@ export const common = StyleSheet.create({
   headerAction: { color: colors.purple, fontSize: fontSize.input, fontWeight: fontWeight.semibold },
   headerActionButton: { paddingHorizontal: spacing.sm },
 
+  // ---- Email code screens (verify email, forgot password) ----
+  step: {
+    fontSize: fontSize.eyebrow,
+    letterSpacing: 1.5,
+    color: colors.purple,
+    fontWeight: fontWeight.bold,
+    marginBottom: spacing.sm,
+  },
+  // Small text links in a row, e.g. "Resend code · Change email"
+  linkRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+  },
+  smallLink: { color: colors.purple, fontSize: fontSize.label, fontWeight: fontWeight.semibold },
+  smallLinkDisabled: { color: colors.muted },
+  spaceBelow: { marginBottom: spacing.lg },
+  // "Forgot password?" under the Sign in button
+  centerLinks: { alignItems: 'center', marginTop: spacing.lg },
+
   // ---- StudySync logo block ----
   brand: { alignItems: 'center', marginBottom: 28 },
   logo: {

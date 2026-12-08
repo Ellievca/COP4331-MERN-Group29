@@ -86,16 +86,25 @@ export async function login(username, password) {
   } catch (error) {
     // Wrong username or password: always the same generic message (rubric item).
     if (error.status === 401) throw new ApiError(LOGIN_FAILED, 401, error.code);
+    // Right password, but the email was never verified. The login screen offers "Verify email".
+    if (error.code === 'verification_required')
+      throw new ApiError(
+        'Verify your email before signing in. We can send you a new code.',
+        409,
+        error.code,
+      );
     throw error;
   }
 }
 
-// Creates the account, then signs in with it, so a new user lands straight in the app.
-// (The server's register endpoint doesn't start a session by itself.)
-// If the team adds email verification, this is where "check your email" will go.
+// Creates the account. Two possible results:
+//  - The server requires email verification (it already emailed a 6-digit code):
+//    returns { verificationRequired: true, email, codeSent } and the app shows "Verify your email".
+//  - Verification is off: signs straight in and returns { user }.
 export async function register({ firstName, lastName, email, username, password }) {
+  let result;
   try {
-    await request('/auth/register', {
+    result = await request('/auth/register', {
       method: 'POST',
       body: {
         firstName: firstName.trim(),
@@ -115,7 +124,59 @@ export async function register({ firstName, lastName, email, username, password 
     }
     throw error;
   }
-  return login(username, password);
+  if (result?.verificationRequired) {
+    return {
+      verificationRequired: true,
+      email: result.user?.email || email.trim().toLowerCase(),
+      // false if the server couldn't send the email; the user can tap "Send code" to retry
+      codeSent: !result.deliveryFailed,
+    };
+  }
+  return { user: await login(username, password) };
+}
+
+// ---------- Email verification and forgot password ----------
+// Both work the same way: the server emails a 6-digit code that lasts 10 minutes,
+// and you can ask for a new one once a minute.
+
+// purpose: 'verify' (confirm your email) or 'reset' (forgot password).
+// The server always answers the same way, whether or not the email has an account,
+// so nobody can use this to find out who's signed up.
+export async function requestEmailCode(email, purpose) {
+  const data = await request('/auth/email/request', {
+    method: 'POST',
+    body: { email: email.trim().toLowerCase(), purpose },
+  });
+  return data.message;
+}
+
+// Confirms the email. After this, the account can sign in.
+export async function verifyEmail(email, code) {
+  const data = await request('/auth/email/verify', {
+    method: 'POST',
+    body: { email: email.trim().toLowerCase(), code: code.trim() },
+  });
+  return data.message;
+}
+
+// Checks a password-reset code. Returns a short-lived token (5 minutes) for resetPassword().
+export async function verifyResetCode(email, code) {
+  const data = await request('/auth/password/verify', {
+    method: 'POST',
+    body: { email: email.trim().toLowerCase(), code: code.trim() },
+  });
+  return data.resetToken;
+}
+
+// Sets the new password. The server signs the account out everywhere afterwards,
+// so the user signs in again with the new password.
+export async function resetPassword(resetToken, password) {
+  const data = await request('/auth/password/reset', {
+    method: 'POST',
+    body: { resetToken, password },
+  });
+  csrfToken = null;
+  return data.message;
 }
 
 // Called when the app opens. Returns the signed-in user, or null if signed out.

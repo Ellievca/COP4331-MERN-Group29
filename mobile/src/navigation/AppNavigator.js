@@ -7,7 +7,8 @@
 //   │   └── History
 //   ├── Deck      (one deck's cards)       ← opened from Home or Decks
 //   ├── Study     (study mode)             ← opened from Home or a deck
-//   └── Account   (your info + sign out)   ← opened from your initials on Home
+//   ├── Account   (your info + sign out)   ← opened from your initials on Home
+//   └── VerifyEmail (6-digit code)         ← opened from Account if not verified
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -19,6 +20,7 @@ import DecksScreen from '../screens/DecksScreen';
 import DeckScreen from '../screens/DeckScreen';
 import HistoryScreen from '../screens/HistoryScreen';
 import AccountScreen from '../screens/AccountScreen';
+import VerifyEmailScreen from '../screens/VerifyEmailScreen';
 import StudyScreen from '../screens/StudyScreen';
 
 const Stack = createNativeStackNavigator();
@@ -90,6 +92,11 @@ export default function AppNavigator() {
         />
         <Stack.Screen name="Study" component={StudyScreen} options={{ title: 'Study' }} />
         <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account' }} />
+        <Stack.Screen
+          name="VerifyEmail"
+          component={VerifyEmailScreen}
+          options={{ title: 'Verify email' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

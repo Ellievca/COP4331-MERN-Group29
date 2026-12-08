@@ -4,10 +4,12 @@ import { logout } from '../api';
 import { useAuth } from '../state/AuthContext';
 import { common } from '../styles/common';
 import { initials } from '../utils/format';
+import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
 
-// Your name, username and email, plus Sign out. Opened from your initials on Home.
-export default function AccountScreen() {
+// Your name, username and email (and whether it's verified), plus Sign out.
+// Opened from your initials on Home.
+export default function AccountScreen({ navigation }) {
   const { user, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
 
@@ -25,6 +27,7 @@ export default function AccountScreen() {
     ['Name', `${user.firstName} ${user.lastName}`],
     ['Username', `@${user.login}`],
     ['Email', user.email],
+    ['Email status', user.isVerified ? 'Verified ✓' : 'Not verified yet'],
   ];
 
   return (
@@ -46,6 +49,14 @@ export default function AccountScreen() {
           </View>
         ))}
       </View>
+      {!user.isVerified ? (
+        <View style={common.section}>
+          <PrimaryButton
+            title="Verify my email"
+            onPress={() => navigation.navigate('VerifyEmail')}
+          />
+        </View>
+      ) : null}
       <View style={common.section}>
         <SecondaryButton title="Sign out" onPress={handleSignOut} loading={signingOut} />
       </View>

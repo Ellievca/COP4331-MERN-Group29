@@ -22,8 +22,10 @@ const EMPTY = { firstName: '', lastName: '', email: '', username: '', password: 
 
 // Props:
 //   onRegistered(user) – called after the account is created and signed in
+//   onNeedsVerification({ email, codeSent }) – called instead when the server wants
+//                        the email verified first (it has emailed a 6-digit code)
 //   onBack()           – go back to the login screen
-export default function RegisterScreen({ onRegistered, onBack }) {
+export default function RegisterScreen({ onRegistered, onNeedsVerification, onBack }) {
   const [form, setForm] = useState(EMPTY);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
@@ -64,8 +66,9 @@ export default function RegisterScreen({ onRegistered, onBack }) {
     setError('');
     setLoading(true);
     try {
-      const user = await register(form);
-      onRegistered(user);
+      const result = await register(form);
+      if (result.verificationRequired) onNeedsVerification(result);
+      else onRegistered(result.user);
     } catch (e) {
       setError(e.message);
       setLoading(false);
