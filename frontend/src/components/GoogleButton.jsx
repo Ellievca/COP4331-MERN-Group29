@@ -82,9 +82,10 @@ export default function GoogleButton({ link = false }) {
         }
       }
     }
-    setup();
+    const setupTimeout = window.setTimeout(setup, 1500);
     return () => {
       active = false;
+      window.clearTimeout(setupTimeout);
     };
   }, [attempt, link, session?.csrfToken, acceptSession]);
   if (IS_DEMO) return null;

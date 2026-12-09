@@ -1,7 +1,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, writeFile, unlink, rmdir } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, unlink, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
@@ -432,12 +432,18 @@ test('authentication rate limiting rejects repeated registration attempts', asyn
 test('the built React SPA is served for direct links and refreshes', async (t) => {
   const frontendPath = await mkdtemp(join(tmpdir(), '.studysync-static-test-'));
   const indexPath = join(frontendPath, 'index.html');
+  const assetsPath = join(frontendPath, 'assets');
+  const assetPath = join(assetsPath, 'main.js');
+  await mkdir(assetsPath);
   await writeFile(
     indexPath,
     '<!doctype html><html><body><div id="root">StudySync test</div></body></html>',
   );
+  await writeFile(assetPath, 'export const value = "StudySync";\n'.repeat(100));
   t.after(async () => {
     await unlink(indexPath);
+    await unlink(assetPath);
+    await rmdir(assetsPath);
     await rmdir(frontendPath);
   });
   let captured;
@@ -453,6 +459,13 @@ test('the built React SPA is served for direct links and refreshes', async (t) =
   assert.equal(response.status, 200, captured?.message);
   assert.match(response.text, /StudySync test/);
   assert.match(response.headers['content-type'], /text\/html/);
+
+  const asset = await request(serving)
+    .get('/assets/main.js')
+    .set('Accept-Encoding', 'gzip')
+    .expect(200);
+  assert.equal(asset.headers['content-encoding'], 'gzip');
+  assert.equal(asset.headers['cache-control'], 'public, max-age=31536000, immutable');
 });
 
 async function accountApp(required = true) {

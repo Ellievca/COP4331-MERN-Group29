@@ -1,16 +1,35 @@
-import { Component, useEffect } from 'react';
+import { Component, lazy, Suspense, useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { useAuth } from './state/AuthContext.jsx';
 import { WorkspaceProvider, useWorkspace } from './state/WorkspaceContext.jsx';
 import { LoginPage, RegisterPage, LoginErrorPage } from './pages/AuthPages.jsx';
-import { DashboardPage, LibraryPage, SessionsPage } from './pages/Dashboard.jsx';
-import { DeckDetailPage, StudyPage } from './pages/DeckPages.jsx';
 import { EmptyState, Spinner } from './components/UI.jsx';
 import Layout from './components/Layout.jsx';
-import AdminPage from './pages/AdminPage.jsx';
-import { AccountPage, EmailPage } from './pages/AccountPages.jsx';
-import ReviewsPage from './pages/ReviewsPage.jsx';
+
+const DashboardPage = lazy(() =>
+  import('./pages/Dashboard.jsx').then((module) => ({ default: module.DashboardPage })),
+);
+const LibraryPage = lazy(() =>
+  import('./pages/Dashboard.jsx').then((module) => ({ default: module.LibraryPage })),
+);
+const SessionsPage = lazy(() =>
+  import('./pages/Dashboard.jsx').then((module) => ({ default: module.SessionsPage })),
+);
+const DeckDetailPage = lazy(() =>
+  import('./pages/DeckPages.jsx').then((module) => ({ default: module.DeckDetailPage })),
+);
+const StudyPage = lazy(() =>
+  import('./pages/DeckPages.jsx').then((module) => ({ default: module.StudyPage })),
+);
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
+const AccountPage = lazy(() =>
+  import('./pages/AccountPages.jsx').then((module) => ({ default: module.AccountPage })),
+);
+const EmailPage = lazy(() =>
+  import('./pages/AccountPages.jsx').then((module) => ({ default: module.EmailPage })),
+);
+const ReviewsPage = lazy(() => import('./pages/ReviewsPage.jsx'));
 
 class ErrorBoundary extends Component {
   state = { failed: false };
@@ -104,41 +123,43 @@ export default function App() {
   return (
     <ErrorBoundary>
       <RouteEffects />
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route element={<PublicRoutes />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/login-error" element={<LoginErrorPage />} />
-          <Route path="/verify-email" element={<EmailPage />} />
-          <Route path="/forgot-password" element={<EmailPage reset />} />
-        </Route>
-        <Route element={<ProtectedRoute />}>
-          <Route path="/app" element={<Outlet />}>
-            <Route index element={<DashboardPage />} />
-            <Route path="decks" element={<LibraryPage />} />
-            <Route path="decks/:id" element={<DeckDetailPage />} />
-            <Route path="study/:id" element={<StudyRoute />} />
-            <Route path="sessions" element={<SessionsPage />} />
-            <Route path="admin" element={<AdminPage />} />
-            <Route path="account" element={<AccountPage />} />
-            <Route path="reviews" element={<ReviewsPage />} />
-            <Route
-              path="*"
-              element={
-                <EmptyState
-                  title="A little off the beaten path."
-                  action="Back to overview"
-                  to="/app"
-                >
-                  That page could not be found. Let’s head back to your study space.
-                </EmptyState>
-              }
-            />
+      <Suspense fallback={<Spinner />}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route element={<PublicRoutes />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/login-error" element={<LoginErrorPage />} />
+            <Route path="/verify-email" element={<EmailPage />} />
+            <Route path="/forgot-password" element={<EmailPage reset />} />
           </Route>
-        </Route>
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/app" element={<Outlet />}>
+              <Route index element={<DashboardPage />} />
+              <Route path="decks" element={<LibraryPage />} />
+              <Route path="decks/:id" element={<DeckDetailPage />} />
+              <Route path="study/:id" element={<StudyRoute />} />
+              <Route path="sessions" element={<SessionsPage />} />
+              <Route path="admin" element={<AdminPage />} />
+              <Route path="account" element={<AccountPage />} />
+              <Route path="reviews" element={<ReviewsPage />} />
+              <Route
+                path="*"
+                element={
+                  <EmptyState
+                    title="A little off the beaten path."
+                    action="Back to overview"
+                    to="/app"
+                  >
+                    That page could not be found. Let’s head back to your study space.
+                  </EmptyState>
+                }
+              />
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </Suspense>
     </ErrorBoundary>
   );
 }

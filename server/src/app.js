@@ -1,10 +1,11 @@
 import express from 'express';
+import compression from 'compression';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { authRoutes, authentication, csrf, requireAdmin } from './auth.js';
 import { workspaceRoutes } from './workspace.js';
 import { adminRoutes } from './admin.js';
@@ -40,6 +41,12 @@ export async function createApp({ db, config, frontendPath, onError, sendMail, g
         : false,
       strictTransportSecurity: config.production ? undefined : false,
       crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+    }),
+  );
+  app.use(
+    compression({
+      filter: (req, res) =>
+        !req.path.startsWith('/api') && compression.filter(req, res),
     }),
   );
   app.use(
@@ -138,7 +145,15 @@ export async function createApp({ db, config, frontendPath, onError, sendMail, g
     res.status(404).json({ error: 'This API route could not be found.', code: 'not_found' }),
   );
   if (frontendPath && existsSync(join(frontendPath, 'index.html'))) {
-    app.use(express.static(frontendPath, { index: false }));
+    app.use(
+      express.static(frontendPath, {
+        index: false,
+        setHeaders(res, filePath) {
+          if (filePath.startsWith(`${join(frontendPath, 'assets')}${sep}`))
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        },
+      }),
+    );
     app.use((req, res, next) =>
       req.method === 'GET' && !req.path.startsWith('/api')
         ? res.sendFile('index.html', { root: frontendPath })

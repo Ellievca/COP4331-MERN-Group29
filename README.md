@@ -98,6 +98,8 @@ Keep environment files and database credentials out of version control. Never pl
 
 StudySync is hosted at [https://studysync.live](https://studysync.live). Nginx provides HTTPS and forwards requests to the production application. HTTP requests and the `www` hostname redirect to the HTTPS root domain. The application runs as a systemd service and uses the isolated `StudySync_production` database.
 
+The Express server compresses non-API responses and caches fingerprinted frontend assets for one year.
+
 For a production installation:
 
 1. Install dependencies with `pnpm install --frozen-lockfile`.
