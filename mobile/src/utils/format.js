@@ -240,3 +240,44 @@ export function daysUntilLabel(value, now = new Date()) {
   if (days > 1) return `in ${days} days`;
   return days === -1 ? 'yesterday' : `${-days} days ago`;
 }
+
+// ---------- Study preferences (Review tab) ----------
+// Same limits and defaults as the server.
+export const STUDY_LIMITS = {
+  retention: { min: 0.8, max: 0.97, step: 0.01 },
+  newCardsPerDay: { min: 0, max: 100, step: 5 },
+};
+export const DEFAULT_STUDY_SETTINGS = {
+  retention: 0.9,
+  newCardsPerDay: 20,
+  timezone: 'UTC',
+  interleave: true,
+};
+
+// This phone's time zone, e.g. "America/New_York" ("UTC" if it can't tell).
+export function deviceTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+// Moves a number one step up (+1) or down (-1), staying inside the limits.
+// Rounded so 0.9 + 0.01 is 0.91, not 0.9100000000000001.
+export function stepValue(value, direction, { min, max, step }) {
+  const next = Math.round((value + direction * step) / step) * step;
+  return Math.round(Math.min(max, Math.max(min, next)) * 100) / 100;
+}
+
+// 0.9 → "90%"
+export function percentLabel(value) {
+  return `${Math.round(value * 100)}%`;
+}
+
+// A plain-English note about the chosen retention.
+export function retentionHint(retention) {
+  if (retention >= 0.95) return 'Remember almost everything, with the most reviews each day.';
+  if (retention <= 0.85) return 'Fewer reviews each day, but you’ll forget a few more cards.';
+  return 'A balanced pace. Most students keep this.';
+}

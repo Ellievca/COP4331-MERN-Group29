@@ -22,6 +22,7 @@ export const colors = {
   successBorder: '#e5eedd',
   ringTrack: '#efebf8', // daily goal ring
   ring: '#8664d9',
+  switchOff: '#d6d0e0', // off state of on/off switches
   backdrop: 'rgba(48, 42, 64, 0.35)', // dims the screen behind pop-up sheets
 };
 

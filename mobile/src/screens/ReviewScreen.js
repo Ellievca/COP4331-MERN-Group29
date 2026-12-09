@@ -6,12 +6,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { getCourses, getDecks, getReviewQueue, gradeReview, saveStudySession } from '../api';
 import { colors, tintFor } from '../styles/theme';
 import { common } from '../styles/common';
-import { chipStyles, reviewStyles, statStyles, studyStyles } from '../styles/components';
+import {
+  chipStyles,
+  prefStyles,
+  reviewStyles,
+  statStyles,
+  studyStyles,
+} from '../styles/components';
 import { dueLabel, plural, recallPercent, reviewSummaries } from '../utils/format';
 import { newSessionId } from '../utils/ids';
 import FlipCard from '../components/FlipCard';
 import RatingButtons from '../components/RatingButtons';
 import ExamPlanCard from '../components/ExamPlanCard';
+import StudyPrefsSheet from '../components/StudyPrefsSheet';
 import SectionHeader from '../components/SectionHeader';
 import StatTile from '../components/StatTile';
 import Chip from '../components/Chip';
@@ -32,6 +39,8 @@ export default function ReviewScreen({ navigation }) {
   const [courseId, setCourseId] = useState(null);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [editingPrefs, setEditingPrefs] = useState(false);
+  const [prefsNotice, setPrefsNotice] = useState('');
 
   // The review in progress (null when showing the overview)
   const [session, setSession] = useState(null);
@@ -329,9 +338,23 @@ export default function ReviewScreen({ navigation }) {
             </Text>
             <Text style={common.pageSubtitle}>Review cards right before you’d forget them.</Text>
           </View>
+          <Pressable
+            style={prefStyles.gear}
+            onPress={() => {
+              setPrefsNotice('');
+              setEditingPrefs(true);
+            }}
+            disabled={!data}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Study preferences"
+          >
+            <Ionicons name="options-outline" size={20} color={colors.purple} />
+          </Pressable>
         </View>
 
         <ErrorBanner message={error} />
+        <Notice message={prefsNotice} />
 
         {courses.length ? (
           // Wrapped in a View so the sideways chip row doesn't stretch down the page.
@@ -426,14 +449,24 @@ export default function ReviewScreen({ navigation }) {
               ) : null}
               <Text style={reviewStyles.howItWorks}>
                 Uses FSRS spaced repetition, the same schedule as the StudySync website. Up to{' '}
-                {plural(data.settings?.newCardsPerDay ?? 20, 'new card')} are added each day.
-                Studying a deck from the Decks tab is free practice and doesn’t change this
-                schedule.
+                {plural(data.settings?.newCardsPerDay ?? 20, 'new card')} are added each day (change
+                this in Study preferences, the button at the top). Studying a deck from the Decks
+                tab is free practice and doesn’t change this schedule.
               </Text>
             </View>
           </>
         )}
       </ScrollView>
+      <StudyPrefsSheet
+        visible={editingPrefs}
+        settings={data?.settings}
+        onClose={() => setEditingPrefs(false)}
+        onSaved={() => {
+          setEditingPrefs(false);
+          setPrefsNotice('Preferences saved. Your review queue is updated.');
+          load(); // new-card limit and mixing change what's in the queue
+        }}
+      />
     </SafeAreaView>
   );
 }

@@ -594,3 +594,43 @@ export const examStyles = StyleSheet.create({
   pace: { fontSize: fontSize.label, color: colors.ink, fontWeight: fontWeight.semibold, marginTop: spacing.sm },
   warning: { fontSize: fontSize.small, color: colors.error, lineHeight: 19, marginTop: spacing.sm },
 });
+
+// "Study preferences" sheet and its gear button on the Review tab
+export const prefStyles = StyleSheet.create({
+  gear: {
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: colors.lavender,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  block: { marginBottom: spacing.xl },
+  hint: { fontSize: fontSize.small, color: colors.muted, lineHeight: 19, marginTop: spacing.sm },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  stepButton: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.lavender,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepDisabled: { opacity: 0.4 },
+  stepValue: {
+    minWidth: 64,
+    textAlign: 'center',
+    fontSize: fontSize.title,
+    fontWeight: fontWeight.bold,
+    color: colors.ink,
+  },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  switchText: { flex: 1 },
+  rowTitle: { fontSize: fontSize.input, fontWeight: fontWeight.semibold, color: colors.ink },
+  link: {
+    fontSize: fontSize.label,
+    fontWeight: fontWeight.semibold,
+    color: colors.purple,
+    marginTop: spacing.sm,
+  },
+});

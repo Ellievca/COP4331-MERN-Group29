@@ -328,6 +328,16 @@ export function getReviewQueue({ courseId } = {}) {
   return request(courseId ? `/reviews?courseId=${encodeURIComponent(courseId)}` : '/reviews');
 }
 
+// Saves your study preferences (the server needs all four every time):
+// retention 0.80–0.97, newCardsPerDay 0–100, timezone like "America/New_York",
+// interleave true/false. Returns the saved settings.
+export function updateStudySettings({ retention, newCardsPerDay, timezone, interleave }) {
+  return request('/reviews/settings', {
+    method: 'PATCH',
+    body: { retention, newCardsPerDay, timezone, interleave },
+  });
+}
+
 // Saves one rating: 1 = Again, 2 = Hard, 3 = Good, 4 = Easy.
 // `reviewId` makes retries safe (the same rating is never counted twice),
 // and `version` comes from the queue. Returns { due } — when the card comes back.

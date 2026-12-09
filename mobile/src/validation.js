@@ -91,6 +91,16 @@ export function isRealDate(value) {
   );
 }
 
+// Study preferences, same rules as the server
+export function validateStudySettings({ retention, newCardsPerDay, timezone }) {
+  const errors = {};
+  if (!(retention >= 0.8 && retention <= 0.97)) errors.retention = 'Pick between 80% and 97%.';
+  if (!Number.isInteger(newCardsPerDay) || newCardsPerDay < 0 || newCardsPerDay > 100)
+    errors.newCardsPerDay = 'Pick a whole number from 0 to 100.';
+  if (!timezone) errors.timezone = 'Choose a time zone.';
+  return errors;
+}
+
 export function validateCourse({ name, code }) {
   const errors = {};
   if (!name.trim()) errors.name = 'Give your course a name.';
